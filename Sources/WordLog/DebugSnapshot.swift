@@ -1,0 +1,54 @@
+#if DEBUG
+import AppKit
+import SwiftUI
+
+/// Debug-only: `WORDLOG_DATA_DIR=/tmp/x WORDLOG_SNAPSHOT=/tmp/out .build/debug/WordLog`
+/// seeds sample data in the given folder and renders each screen to PNG, then exits.
+@MainActor
+enum DebugSnapshot {
+    static func runIfRequested() {
+        guard let out = ProcessInfo.processInfo.environment["WORDLOG_SNAPSHOT"],
+              ProcessInfo.processInfo.environment["WORDLOG_DATA_DIR"] != nil else { return }
+        let store = WordStore.shared
+        let cal = Calendar.current
+        let samples: [(String, String, String)] = [
+            ("Ephemeral", "(adjective) lasting for a very short time", "The beauty of the sunset was ephemeral."),
+            ("Serendipity", "(noun) the occurrence of events by chance in a happy or beneficial way", ""),
+            ("Bite the bullet", "decide to do something difficult or unpleasant that one has been putting off", "I bit the bullet and booked the dentist."),
+            ("Petrichor", "(noun) a pleasant smell that accompanies the first rain after a dry spell", ""),
+            ("Ubiquitous", "(adjective) present, appearing, or found everywhere", "Smartphones are ubiquitous now."),
+            ("Laconic", "(adjective) using very few words", ""),
+            ("Sonder", "the realisation that each passer-by has a life as vivid as your own", ""),
+            ("Mellifluous", "(adjective) sweet or musical; pleasant to hear", ""),
+        ]
+        if store.entries.isEmpty {
+            for (i, s) in samples.enumerated() {
+                let day = cal.date(byAdding: .day, value: -(i * 4), to: Date())!
+                store.upsert(day: day, text: s.0, meaning: s.1, example: s.2, kind: s.0.contains(" ") ? .phrase : .word)
+            }
+        }
+        let routes: [(String, Route)] = [
+            ("today", .today), ("collection", .collection),
+            ("month", .month(cal.dateInterval(of: .month, for: Date())!.start)), ("settings", .settings),
+        ]
+        for (name, route) in routes {
+            Router.shared.route = route
+            let view = MainView()
+                .environmentObject(store)
+                .environmentObject(NotificationScheduler.shared)
+                .environmentObject(Router.shared)
+                .frame(width: 1040, height: 720)
+            let host = NSHostingView(rootView: view)
+            host.frame = NSRect(x: 0, y: 0, width: 1040, height: 720)
+            let win = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
+            win.contentView = host
+            host.layoutSubtreeIfNeeded()
+            RunLoop.main.run(until: Date().addingTimeInterval(0.6))
+            let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds)!
+            host.cacheDisplay(in: host.bounds, to: rep)
+            try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: "\(out)-\(name).png"))
+        }
+        exit(0)
+    }
+}
+#endif

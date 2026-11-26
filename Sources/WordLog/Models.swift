@@ -1,0 +1,206 @@
+import Foundation
+import SwiftUI
+
+enum EntryKind: String, Codable, CaseIterable, Identifiable {
+    case word, phrase
+    var id: String { rawValue }
+    var label: String { self == .word ? "Word" : "Phrase" }
+}
+
+struct WordEntry: Codable, Identifiable, Hashable {
+    var id = UUID()
+    var text: String
+    var meaning: String = ""
+    var example: String = ""
+    var kind: EntryKind = .word
+    /// Start of the day this entry belongs to.
+    var day: Date
+    var createdAt = Date()
+}
+
+struct MonthGroup: Identifiable, Hashable {
+    let month: Date
+    let entries: [WordEntry]
+    var id: Date { month }
+}
+
+@MainActor
+final class WordStore: ObservableObject {
+    static let shared = WordStore()
+
+    /// Sorted newest first.
+    @Published private(set) var entries: [WordEntry] = []
+
+    private let fileURL: URL
+    private var cal: Calendar { Calendar.current }
+
+    private init() {
+        var base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("WordLog", isDirectory: true)
+        #if DEBUG
+        if let dir = ProcessInfo.processInfo.environment["WORDLOG_DATA_DIR"] { base = URL(fileURLWithPath: dir) }
+        #endif
+        try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
+        fileURL = base.appendingPathComponent("entries.json")
+        load()
+    }
+
+    var dataFolderURL: URL { fileURL.deletingLastPathComponent() }
+
+    // MARK: Queries
+
+    var today: WordEntry? { entry(for: Date()) }
+
+    func entry(for date: Date) -> WordEntry? {
+        entries.first { cal.isDate($0.day, inSameDayAs: date) }
+    }
+
+    func entries(inMonth month: Date) -> [WordEntry] {
+        entries.filter { cal.isDate($0.day, equalTo: month, toGranularity: .month) }
+    }
+
+    /// Months that have entries, plus the current month (so it can always be browsed / back-filled).
+    var months: [MonthGroup] {
+        var dict = Dictionary(grouping: entries) { cal.dateInterval(of: .month, for: $0.day)!.start }
+        let thisMonth = cal.dateInterval(of: .month, for: Date())!.start
+        if dict[thisMonth] == nil { dict[thisMonth] = [] }
+        return dict
+            .map { MonthGroup(month: $0.key, entries: $0.value.sorted { $0.day > $1.day }) }
+            .sorted { $0.month > $1.month }
+    }
+
+    var thisMonthCount: Int { entries(inMonth: Date()).count }
+
+    /// Consecutive days with an entry, ending today (or yesterday if today isn't logged yet).
+    var streak: Int {
+        var day = cal.startOfDay(for: Date())
+        if entry(for: day) == nil { day = cal.date(byAdding: .day, value: -1, to: day)! }
+        var count = 0
+        while entry(for: day) != nil {
+            count += 1
+            day = cal.date(byAdding: .day, value: -1, to: day)!
+        }
+        return count
+    }
+
+    func past(before day: Date) -> [WordEntry] {
+        let start = cal.startOfDay(for: day)
+        return entries.filter { $0.day < start }
+    }
+
+    func randomPast(excluding: WordEntry? = nil) -> WordEntry? {
+        let pool = past(before: Date()).filter { $0.id != excluding?.id }
+        return pool.randomElement() ?? past(before: Date()).first
+    }
+
+    // MARK: Mutations
+
+    @discardableResult
+    func upsert(day: Date, text: String, meaning: String, example: String, kind: EntryKind) -> WordEntry {
+        let d = cal.startOfDay(for: day)
+        let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let meaning = meaning.trimmingCharacters(in: .whitespacesAndNewlines)
+        let example = example.trimmingCharacters(in: .whitespacesAndNewlines)
+        let result: WordEntry
+        if let i = entries.firstIndex(where: { cal.isDate($0.day, inSameDayAs: d) }) {
+            entries[i].text = text
+            entries[i].meaning = meaning
+            entries[i].example = example
+            entries[i].kind = kind
+            result = entries[i]
+        } else {
+            result = WordEntry(text: text, meaning: meaning, example: example, kind: kind, day: d)
+            entries.append(result)
+            entries.sort { $0.day > $1.day }
+        }
+        persist()
+        return result
+    }
+
+    func delete(_ entry: WordEntry) {
+        entries.removeAll { $0.id == entry.id }
+        persist()
+    }
+
+    // MARK: Persistence
+
+    private func load() {
+        guard let data = try? Data(contentsOf: fileURL) else { return }
+        let dec = JSONDecoder()
+        dec.dateDecodingStrategy = .iso8601
+        if let list = try? dec.decode([WordEntry].self, from: data) {
+            entries = list.sorted { $0.day > $1.day }
+        }
+    }
+
+    private func persist() {
+        let enc = JSONEncoder()
+        enc.dateEncodingStrategy = .iso8601
+        enc.outputFormatting = [.prettyPrinted, .sortedKeys]
+        if let data = try? enc.encode(entries) {
+            try? data.write(to: fileURL, options: .atomic)
+        }
+        NotificationScheduler.shared.reschedule()
+    }
+}
+
+// MARK: - Preferences
+
+enum Prefs {
+    static let startMinutes = "startMinutes"
+    static let endMinutes = "endMinutes"
+    static let intervalMinutes = "intervalMinutes"
+    static let recallCount = "recallCount"
+    static let eveningMinutes = "eveningMinutes"
+    static let remindersEnabled = "remindersEnabled"
+    static let reminderSound = "reminderSound"
+    static let pausedDay = "pausedDay"
+    static let didSetupLoginItem = "didSetupLoginItem"
+
+    static let defaults: [String: Any] = [
+        startMinutes: 8 * 60,
+        endMinutes: 22 * 60,
+        intervalMinutes: 30,
+        recallCount: 4,
+        eveningMinutes: 20 * 60,
+        remindersEnabled: true,
+        reminderSound: false,
+        pausedDay: "",
+    ]
+
+    static func register() { UserDefaults.standard.register(defaults: defaults) }
+
+    private static var d: UserDefaults { .standard }
+    static var start: Int { d.integer(forKey: startMinutes) }
+    static var end: Int { d.integer(forKey: endMinutes) }
+    static var interval: Int { max(5, d.integer(forKey: intervalMinutes)) }
+    static var recall: Int { d.integer(forKey: recallCount) }
+    static var evening: Int { d.integer(forKey: eveningMinutes) }
+    static var enabled: Bool { d.bool(forKey: remindersEnabled) }
+    static var sound: Bool { d.bool(forKey: reminderSound) }
+
+    static func dayKey(_ date: Date) -> String {
+        let c = Calendar.current.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", c.year!, c.month!, c.day!)
+    }
+
+    static var isPausedToday: Bool { d.string(forKey: pausedDay) == dayKey(Date()) }
+    static func pauseToday() { d.set(dayKey(Date()), forKey: pausedDay) }
+    static func resume() { d.set("", forKey: pausedDay) }
+}
+
+// MARK: - Navigation
+
+enum Route: Hashable {
+    case today, collection, month(Date), settings
+}
+
+@MainActor
+final class Router: ObservableObject {
+    static let shared = Router()
+    @Published var route: Route = .today
+}
+
+extension String {
+    var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
+}

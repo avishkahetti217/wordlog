@@ -1,0 +1,79 @@
+{
+  "": {
+    "dependencies": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/WordLog.d",
+    "object": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/WordLog.o",
+    "swift-dependencies": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/primary.swiftdeps"
+  },
+  "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/DebugSnapshot.swift": {
+    "object": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/DebugSnapshot.swift.o",
+    "swiftmodule": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/DebugSnapshot~partial.swiftmodule",
+    "swift-dependencies": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/DebugSnapshot.swiftdeps",
+    "diagnostics": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/DebugSnapshot.dia"
+  },
+  "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Models.swift": {
+    "object": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/Models.swift.o",
+    "swiftmodule": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/Models~partial.swiftmodule",
+    "swift-dependencies": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/Models.swiftdeps",
+    "diagnostics": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/Models.dia"
+  },
+  "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/NotificationScheduler.swift": {
+    "object": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/NotificationScheduler.swift.o",
+    "swiftmodule": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/NotificationScheduler~partial.swiftmodule",
+    "swift-dependencies": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/NotificationScheduler.swiftdeps",
+    "diagnostics": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/NotificationScheduler.dia"
+  },
+  "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Services.swift": {
+    "object": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/Services.swift.o",
+    "swiftmodule": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/Services~partial.swiftmodule",
+    "swift-dependencies": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/Services.swiftdeps",
+    "diagnostics": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/Services.dia"
+  },
+  "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Views/ArchiveViews.swift": {
+    "object": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/ArchiveViews.swift.o",
+    "swiftmodule": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/ArchiveViews~partial.swiftmodule",
+    "swift-dependencies": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/ArchiveViews.swiftdeps",
+    "diagnostics": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/ArchiveViews.dia"
+  },
+  "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Views/Components.swift": {
+    "object": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/Components.swift.o",
+    "swiftmodule": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/Components~partial.swiftmodule",
+    "swift-dependencies": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/Components.swiftdeps",
+    "diagnostics": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/Components.dia"
+  },
+  "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Views/EntryEditor.swift": {
+    "object": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/EntryEditor.swift.o",
+    "swiftmodule": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/EntryEditor~partial.swiftmodule",
+    "swift-dependencies": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/EntryEditor.swiftdeps",
+    "diagnostics": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/EntryEditor.dia"
+  },
+  "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Views/MainView.swift": {
+    "object": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/MainView.swift.o",
+    "swiftmodule": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/MainView~partial.swiftmodule",
+    "swift-dependencies": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/MainView.swiftdeps",
+    "diagnostics": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/MainView.dia"
+  },
+  "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Views/MenuBarView.swift": {
+    "object": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/MenuBarView.swift.o",
+    "swiftmodule": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/MenuBarView~partial.swiftmodule",
+    "swift-dependencies": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/MenuBarView.swiftdeps",
+    "diagnostics": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/MenuBarView.dia"
+  },
+  "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Views/SettingsView.swift": {
+    "object": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/SettingsView.swift.o",
+    "swiftmodule": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/SettingsView~partial.swiftmodule",
+    "swift-dependencies": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/SettingsView.swiftdeps",
+    "diagnostics": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/SettingsView.dia"
+  },
+  "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Views/TodayView.swift": {
+    "object": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/TodayView.swift.o",
+    "swiftmodule": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/TodayView~partial.swiftmodule",
+    "swift-dependencies": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/TodayView.swiftdeps",
+    "diagnostics": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/TodayView.dia"
+  },
+  "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/WordLogApp.swift": {
+    "object": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/WordLogApp.swift.o",
+    "swiftmodule": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/WordLogApp~partial.swiftmodule",
+    "swift-dependencies": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/WordLogApp.swiftdeps",
+    "diagnostics": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/WordLogApp.dia"
+  }
+}
