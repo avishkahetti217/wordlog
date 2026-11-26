@@ -55,6 +55,26 @@ struct MenuBarView: View {
                 }
             }
 
+            if Prefs.suggestions {
+                let s = store.suggestion(for: Date())
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Image(systemName: "sparkles").foregroundStyle(.orange)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(s.text).font(.system(.body, design: .serif).weight(.semibold))
+                        Text(s.meaning).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                    }
+                    Spacer(minLength: 0)
+                    if !store.contains(text: s.text) {
+                        Button { store.saveSuggestion(s) } label: { Image(systemName: "plus.circle.fill") }
+                            .buttonStyle(.plain)
+                            .foregroundStyle(Color.accentColor)
+                            .help("Save to collection")
+                    }
+                }
+                .padding(10)
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.primary.opacity(0.05)))
+            }
+
             if let next = scheduler.nextReminder {
                 Label("Next reminder at \(next.formatted(date: .omitted, time: .shortened))", systemImage: "bell")
                     .font(.caption).foregroundStyle(.secondary)

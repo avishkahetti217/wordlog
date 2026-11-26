@@ -7,6 +7,7 @@ A native macOS (SwiftUI) word-of-the-day journal that lives in your menu bar.
 - **Resurfacing:** 4 past words a day appear at random times, spread across the day.
 - **8 PM nudge** if you haven't logged a word yet. Type your word into the notification to save it.
 - **Archive by month,** with a calendar where you can fill in missed days, plus search across all words.
+- **Daily suggestion:** each day an everyday word or phrase from a built-in deck of 200+, such as *touch base*, *caveat* or *pragmatic*. It shows on the Today screen and arrives as a morning notification. Save it to your collection or make it today's word. It never suggests something you already have.
 - Streaks, pronunciation, and "Pause for today" on reminders.
 
 ## Build & install

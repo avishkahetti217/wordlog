@@ -12,6 +12,8 @@ struct SettingsView: View {
     @AppStorage(Prefs.eveningMinutes) private var evening = 20 * 60
     @AppStorage(Prefs.reminderSound) private var sound = false
     @AppStorage(Prefs.pausedDay) private var pausedDay = ""
+    @AppStorage(Prefs.suggestionsEnabled) private var suggestionsOn = true
+    @AppStorage(Prefs.suggestionNotify) private var suggestionNotify = true
 
     @State private var launchAtLogin = LoginItem.isEnabled
     @State private var loginError: String?
@@ -76,6 +78,16 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    Toggle("Show a suggested word each day", isOn: $suggestionsOn)
+                    Toggle("Send it as a morning notification", isOn: $suggestionNotify)
+                        .disabled(!suggestionsOn)
+                } header: {
+                    Text("Daily suggestion")
+                } footer: {
+                    Text("A useful everyday word or phrase from a built-in deck of \(Suggestions.all.count), never one already in your collection. Arrives 10 minutes after your active hours begin.")
+                }
+
+                Section {
                     DatePicker("Remind me at", selection: timeBinding($evening), displayedComponents: .hourAndMinute)
                 } header: {
                     Text("Evening nudge")
@@ -113,6 +125,8 @@ struct SettingsView: View {
         .onChange(of: recall) { scheduler.reschedule() }
         .onChange(of: evening) { scheduler.reschedule() }
         .onChange(of: sound) { scheduler.reschedule() }
+        .onChange(of: suggestionsOn) { scheduler.reschedule() }
+        .onChange(of: suggestionNotify) { scheduler.reschedule() }
         .task { await scheduler.refreshAuthorization(); launchAtLogin = LoginItem.isEnabled }
     }
 

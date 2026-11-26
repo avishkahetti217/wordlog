@@ -30,6 +30,13 @@
     "swift-dependencies": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/WordLog.build/Services.swiftdeps",
     "diagnostics": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/WordLog.build/Services.dia"
   },
+  "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Suggestions.swift": {
+    "dependencies": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/WordLog.build/Suggestions.d",
+    "object": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/WordLog.build/Suggestions.swift.o",
+    "swiftmodule": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/WordLog.build/Suggestions~partial.swiftmodule",
+    "swift-dependencies": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/WordLog.build/Suggestions.swiftdeps",
+    "diagnostics": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/WordLog.build/Suggestions.dia"
+  },
   "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Views/ArchiveViews.swift": {
     "dependencies": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/WordLog.build/ArchiveViews.d",
     "object": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/WordLog.build/ArchiveViews.swift.o",
@@ -71,6 +78,13 @@
     "swiftmodule": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/WordLog.build/SettingsView~partial.swiftmodule",
     "swift-dependencies": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/WordLog.build/SettingsView.swiftdeps",
     "diagnostics": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/WordLog.build/SettingsView.dia"
+  },
+  "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Views/SuggestionCard.swift": {
+    "dependencies": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/WordLog.build/SuggestionCard.d",
+    "object": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/WordLog.build/SuggestionCard.swift.o",
+    "swiftmodule": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/WordLog.build/SuggestionCard~partial.swiftmodule",
+    "swift-dependencies": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/WordLog.build/SuggestionCard.swiftdeps",
+    "diagnostics": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/WordLog.build/SuggestionCard.dia"
   },
   "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Views/TodayView.swift": {
     "dependencies": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/WordLog.build/TodayView.d",

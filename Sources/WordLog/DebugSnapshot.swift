@@ -31,15 +31,16 @@ enum DebugSnapshot {
             ("today", .today), ("collection", .collection),
             ("month", .month(cal.dateInterval(of: .month, for: Date())!.start)), ("settings", .settings),
         ]
+        let snapH = CGFloat(Double(ProcessInfo.processInfo.environment["WORDLOG_SNAPSHOT_HEIGHT"] ?? "") ?? 720)
         for (name, route) in routes {
             Router.shared.route = route
             let view = MainView()
                 .environmentObject(store)
                 .environmentObject(NotificationScheduler.shared)
                 .environmentObject(Router.shared)
-                .frame(width: 1040, height: 720)
+                .frame(width: 1040, height: snapH)
             let host = NSHostingView(rootView: view)
-            host.frame = NSRect(x: 0, y: 0, width: 1040, height: 720)
+            host.frame = NSRect(x: 0, y: 0, width: 1040, height: snapH)
             let win = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
             win.contentView = host
             host.layoutSubtreeIfNeeded()

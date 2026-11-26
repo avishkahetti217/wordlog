@@ -154,15 +154,20 @@ struct EntryEditor: View {
     private func save() {
         guard canSave else { return }
         if meaning.trimmed.isEmpty { lookup(force: false) }
-        store.upsert(day: day, text: text, meaning: meaning, example: example, kind: kind)
+        if let existing {
+            store.update(id: existing.id, text: text, meaning: meaning, example: example, kind: kind)
+        } else {
+            store.upsert(day: day, text: text, meaning: meaning, example: example, kind: kind)
+        }
         onDone()
     }
 }
 
-/// Sheet wrapper for adding/editing any day's entry.
+/// Sheet wrapper for adding/editing a day's entry, or a specific (e.g. saved-suggestion) entry.
 struct SheetTarget: Identifiable {
     let day: Date
-    var id: Date { day }
+    var entryID: UUID? = nil
+    var id: String { entryID?.uuidString ?? "\(day.timeIntervalSince1970)" }
 }
 
 struct EntrySheet: View {
@@ -172,7 +177,7 @@ struct EntrySheet: View {
     @State private var confirmDelete = false
 
     var body: some View {
-        let existing = store.entry(for: target.day)
+        let existing = target.entryID.flatMap { store.entry(id: $0) } ?? store.entry(for: target.day)
         VStack(spacing: 0) {
             EntryEditor(day: target.day, existing: existing, prominent: false, showsCancel: true) { dismiss() }
                 .padding(4)

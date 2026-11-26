@@ -5,7 +5,7 @@ struct TodayView: View {
     @EnvironmentObject private var scheduler: NotificationScheduler
     @State private var editing = false
     @State private var resurfaced: WordEntry?
-    @State private var justSaved = false
+    @AppStorage(Prefs.suggestionsEnabled) private var suggestionsOn = true
 
     private var greeting: String {
         switch Calendar.current.component(.hour, from: Date()) {
@@ -39,6 +39,8 @@ struct TodayView: View {
                         .transition(.opacity)
                     }
                 }
+
+                if suggestionsOn { SuggestionCard() }
 
                 stats
 

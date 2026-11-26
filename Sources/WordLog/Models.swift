@@ -16,6 +16,14 @@ struct WordEntry: Codable, Identifiable, Hashable {
     /// Start of the day this entry belongs to.
     var day: Date
     var createdAt = Date()
+    /// nil/.mine = the user's own word of the day; .suggested = saved from daily suggestions.
+    var source: EntrySource? = nil
+
+    var isSuggested: Bool { source == .suggested }
+}
+
+enum EntrySource: String, Codable {
+    case mine, suggested
 }
 
 struct MonthGroup: Identifiable, Hashable {
@@ -51,8 +59,27 @@ final class WordStore: ObservableObject {
 
     var today: WordEntry? { entry(for: Date()) }
 
+    /// The user's own word for that day (saved suggestions don't count).
     func entry(for date: Date) -> WordEntry? {
-        entries.first { cal.isDate($0.day, inSameDayAs: date) }
+        entries.first { !$0.isSuggested && cal.isDate($0.day, inSameDayAs: date) }
+    }
+
+    func entry(id: UUID) -> WordEntry? { entries.first { $0.id == id } }
+
+    func contains(text: String) -> Bool {
+        let t = text.lowercased()
+        return entries.contains { $0.text.lowercased() == t }
+    }
+
+    /// Lower-cased texts of everything added before the given day.
+    func knownTexts(before day: Date) -> Set<String> {
+        let start = cal.startOfDay(for: day)
+        return Set(entries.filter { $0.createdAt < start }.map { $0.text.lowercased() })
+    }
+
+    func suggestion(for day: Date) -> Suggestion {
+        let offset = Calendar.current.isDateInToday(day) ? Prefs.todaySuggestionOffset : 0
+        return Suggestions.pick(for: day, offset: offset, known: knownTexts(before: day))
     }
 
     func entries(inMonth month: Date) -> [WordEntry] {
@@ -102,7 +129,7 @@ final class WordStore: ObservableObject {
         let meaning = meaning.trimmingCharacters(in: .whitespacesAndNewlines)
         let example = example.trimmingCharacters(in: .whitespacesAndNewlines)
         let result: WordEntry
-        if let i = entries.firstIndex(where: { cal.isDate($0.day, inSameDayAs: d) }) {
+        if let i = entries.firstIndex(where: { !$0.isSuggested && cal.isDate($0.day, inSameDayAs: d) }) {
             entries[i].text = text
             entries[i].meaning = meaning
             entries[i].example = example
@@ -115,6 +142,27 @@ final class WordStore: ObservableObject {
         }
         persist()
         return result
+    }
+
+    func update(id: UUID, text: String, meaning: String, example: String, kind: EntryKind) {
+        guard let i = entries.firstIndex(where: { $0.id == id }) else { return }
+        entries[i].text = text.trimmed
+        entries[i].meaning = meaning.trimmed
+        entries[i].example = example.trimmed
+        entries[i].kind = kind
+        persist()
+    }
+
+    func saveSuggestion(_ s: Suggestion) {
+        guard !contains(text: s.text) else { return }
+        entries.append(WordEntry(text: s.text, meaning: s.meaning, example: s.example, kind: s.kind,
+                                 day: cal.startOfDay(for: Date()), source: .suggested))
+        entries.sort { $0.day > $1.day }
+        persist()
+    }
+
+    func useSuggestionAsToday(_ s: Suggestion) {
+        upsert(day: Date(), text: s.text, meaning: s.meaning, example: s.example, kind: s.kind)
     }
 
     func delete(_ entry: WordEntry) {
@@ -156,6 +204,10 @@ enum Prefs {
     static let reminderSound = "reminderSound"
     static let pausedDay = "pausedDay"
     static let didSetupLoginItem = "didSetupLoginItem"
+    static let suggestionsEnabled = "suggestionsEnabled"
+    static let suggestionNotify = "suggestionNotify"
+    static let suggestionOffset = "suggestionOffset"
+    static let suggestionOffsetDay = "suggestionOffsetDay"
 
     static let defaults: [String: Any] = [
         startMinutes: 8 * 60,
@@ -166,7 +218,24 @@ enum Prefs {
         remindersEnabled: true,
         reminderSound: false,
         pausedDay: "",
+        suggestionsEnabled: true,
+        suggestionNotify: true,
+        suggestionOffset: 0,
+        suggestionOffsetDay: "",
     ]
+
+    static var suggestions: Bool { d.bool(forKey: suggestionsEnabled) }
+    static var suggestionNotification: Bool { suggestions && d.bool(forKey: suggestionNotify) }
+
+    /// "Show another" bumps an offset that only applies to today.
+    static var todaySuggestionOffset: Int {
+        d.string(forKey: suggestionOffsetDay) == dayKey(Date()) ? d.integer(forKey: suggestionOffset) : 0
+    }
+    static func nextSuggestion() {
+        let next = todaySuggestionOffset + 1
+        d.set(dayKey(Date()), forKey: suggestionOffsetDay)
+        d.set(next, forKey: suggestionOffset)
+    }
 
     static func register() { UserDefaults.standard.register(defaults: defaults) }
 

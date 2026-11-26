@@ -166,7 +166,11 @@ struct EntryCard: View {
                         .font(.caption2).foregroundStyle(.secondary)
                 }
                 Spacer()
-                Pill(text: entry.kind.label.uppercased(), tint: entry.kind == .word ? .wlIndigo : .wlPink)
+                if entry.isSuggested {
+                    Pill(text: "✦ SUGGESTED", tint: .orange)
+                } else {
+                    Pill(text: entry.kind.label.uppercased(), tint: entry.kind == .word ? .wlIndigo : .wlPink)
+                }
             }
             Text(entry.text)
                 .font(.system(size: 22, weight: .semibold, design: .serif))

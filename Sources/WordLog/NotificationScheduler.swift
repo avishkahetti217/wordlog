@@ -22,8 +22,11 @@ final class NotificationScheduler: NSObject, ObservableObject, UNUserNotificatio
         static let daily = "DAILY"
         static let recall = "RECALL"
         static let addWord = "ADD_WORD"
+        static let suggestion = "SUGGESTION"
     }
     enum Action {
+        static let saveSuggestion = "SAVE_SUGGESTION"
+        static let useSuggestion = "USE_SUGGESTION"
         static let pauseToday = "PAUSE_TODAY"
         static let addWordInput = "ADD_WORD_INPUT"
         static let open = "OPEN"
@@ -40,6 +43,10 @@ final class NotificationScheduler: NSObject, ObservableObject, UNUserNotificatio
             UNNotificationCategory(identifier: Category.daily, actions: [pause], intentIdentifiers: []),
             UNNotificationCategory(identifier: Category.recall, actions: [open], intentIdentifiers: []),
             UNNotificationCategory(identifier: Category.addWord, actions: [input, open], intentIdentifiers: []),
+            UNNotificationCategory(identifier: Category.suggestion, actions: [
+                UNNotificationAction(identifier: Action.saveSuggestion, title: "Save to collection", options: []),
+                UNNotificationAction(identifier: Action.useSuggestion, title: "Make it today's word", options: []),
+            ], intentIdentifiers: []),
         ])
         Task {
             _ = try? await center.requestAuthorization(options: [.alert, .sound, .badge])
@@ -152,7 +159,16 @@ final class NotificationScheduler: NSObject, ObservableObject, UNUserNotificatio
                 }
             }
 
-            // 3. Evening nudge if nothing logged.
+            // 3. Morning suggestion from the everyday-English deck.
+            if Prefs.suggestionNotification {
+                let s = store.suggestion(for: day)
+                let t = at(startM + 10)
+                if t > now && !store.contains(text: s.text) {
+                    plan.append(Planned(date: t, request: suggestionRequest(s, at: t)))
+                }
+            }
+
+            // 4. Evening nudge if nothing logged.
             if entry == nil {
                 let t = at(Prefs.evening)
                 if t > now { plan.append(Planned(date: t, request: eveningRequest(at: t))) }
@@ -191,6 +207,18 @@ final class NotificationScheduler: NSObject, ObservableObject, UNUserNotificatio
         c.userInfo = ["entryID": e.id.uuidString]
         if Prefs.sound { c.sound = .default }
         return UNNotificationRequest(identifier: "recall-\(Int(date.timeIntervalSince1970))", content: c, trigger: trigger(date))
+    }
+
+    private func suggestionRequest(_ s: Suggestion, at date: Date) -> UNNotificationRequest {
+        let c = UNMutableNotificationContent()
+        c.title = "✦ \(s.text)"
+        c.subtitle = "Suggested for you today"
+        c.body = "\(s.meaning)\n“\(s.example)”"
+        c.categoryIdentifier = Category.suggestion
+        c.threadIdentifier = "suggestion"
+        c.userInfo = ["suggestion": s.text]
+        if Prefs.sound { c.sound = .default }
+        return UNNotificationRequest(identifier: "suggestion-\(Int(date.timeIntervalSince1970))", content: c, trigger: trigger(date))
     }
 
     private func eveningRequest(at date: Date) -> UNNotificationRequest {
@@ -234,8 +262,16 @@ final class NotificationScheduler: NSObject, ObservableObject, UNUserNotificatio
                                             withCompletionHandler completionHandler: @escaping () -> Void) {
         let action = response.actionIdentifier
         let typed = (response as? UNTextInputNotificationResponse)?.userText
+        let suggestionText = response.notification.request.content.userInfo["suggestion"] as? String
         Task { @MainActor in
             switch action {
+            case Action.saveSuggestion:
+                if let s = suggestionText.flatMap(Suggestions.find) { WordStore.shared.saveSuggestion(s) }
+            case Action.useSuggestion:
+                if let s = suggestionText.flatMap(Suggestions.find) {
+                    if WordStore.shared.today == nil { WordStore.shared.useSuggestionAsToday(s) }
+                    else { WordStore.shared.saveSuggestion(s) }
+                }
             case Action.addWordInput:
                 if let text = typed?.trimmed, !text.isEmpty {
                     let kind: EntryKind = text.contains(" ") ? .phrase : .word

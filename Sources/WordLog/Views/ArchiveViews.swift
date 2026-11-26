@@ -34,7 +34,7 @@ struct MonthView: View {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 230), spacing: 16)], spacing: 16) {
                         ForEach(entries) { e in
                             EntryCard(entry: e)
-                                .onTapGesture { sheet = SheetTarget(day: e.day) }
+                                .onTapGesture { sheet = SheetTarget(day: e.day, entryID: e.id) }
                         }
                     }
                 }
@@ -201,7 +201,7 @@ struct CollectionView: View {
                                 .font(.title3.weight(.semibold))
                             LazyVGrid(columns: [GridItem(.adaptive(minimum: 230), spacing: 16)], spacing: 16) {
                                 ForEach(items) { e in
-                                    EntryCard(entry: e).onTapGesture { sheet = SheetTarget(day: e.day) }
+                                    EntryCard(entry: e).onTapGesture { sheet = SheetTarget(day: e.day, entryID: e.id) }
                                 }
                             }
                         }
