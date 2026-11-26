@@ -1,0 +1,27 @@
+# WordLog
+
+A native macOS (SwiftUI) word-of-the-day journal that lives in your menu bar.
+
+- **Log one word or phrase a day.** The meaning is filled in from the built-in macOS Dictionary, and you can add an example sentence.
+- **Reminders every 30 minutes** of today's word, inside your active hours (default 08:00–22:00).
+- **Resurfacing:** 4 past words a day appear at random times, spread across the day.
+- **8 PM nudge** if you haven't logged a word yet. Type your word into the notification to save it.
+- **Archive by month,** with a calendar where you can fill in missed days, plus search across all words.
+- Streaks, pronunciation, and "Pause for today" on reminders.
+
+## Build & install
+
+Needs only the Xcode Command Line Tools (macOS 15+).
+
+```bash
+./scripts/build.sh            # → build/WordLog.app
+./scripts/build.sh --install  # copy to /Applications and launch
+```
+
+Install to `/Applications`: on first run there, WordLog turns on "Open at login" so reminders keep arriving after a restart.
+
+Your data is a plain JSON file: `~/Library/Application Support/WordLog/entries.json`.
+
+## How the reminders work
+
+macOS allows at most 64 pending notifications per app, so WordLog schedules only today and tomorrow. It rebuilds that schedule when it launches, whenever you add or edit a word, when the Mac wakes, at midnight, and every 20 minutes.
