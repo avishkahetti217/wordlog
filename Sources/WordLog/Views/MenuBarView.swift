@@ -43,6 +43,15 @@ struct MenuBarView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(LivingGradient(animated: false))
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+
+                let extras = store.extras(for: Date())
+                if !extras.isEmpty {
+                    Text("Also today: " + extras.map(\.text).joined(separator: " · "))
+                        .font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                }
+                TextField("Add another word or phrase…", text: $quick)
+                    .textFieldStyle(.roundedBorder)
+                    .onSubmit(saveQuick)
             } else {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("What's today's word?").font(.headline)
@@ -101,10 +110,7 @@ struct MenuBarView: View {
     private func saveQuick() {
         let t = quick.trimmed
         guard !t.isEmpty else { return }
-        withAnimation(.snappy) {
-            store.upsert(day: Date(), text: t, meaning: DictionaryLookup.define(t) ?? "", example: "",
-                         kind: t.contains(" ") ? .phrase : .word)
-        }
+        withAnimation(.snappy) { store.quickAdd(t) }
         quick = ""
     }
 }

@@ -20,10 +20,13 @@ struct WordEntry: Codable, Identifiable, Hashable {
     var source: EntrySource? = nil
 
     var isSuggested: Bool { source == .suggested }
+    var isExtra: Bool { source == .extra }
+    /// The day's main word of the day.
+    var isMain: Bool { source == nil || source == .mine }
 }
 
 enum EntrySource: String, Codable {
-    case mine, suggested
+    case mine, suggested, extra
 }
 
 struct MonthGroup: Identifiable, Hashable {
@@ -61,7 +64,17 @@ final class WordStore: ObservableObject {
 
     /// The user's own word for that day (saved suggestions don't count).
     func entry(for date: Date) -> WordEntry? {
-        entries.first { !$0.isSuggested && cal.isDate($0.day, inSameDayAs: date) }
+        entries.first { $0.isMain && cal.isDate($0.day, inSameDayAs: date) }
+    }
+
+    /// Additional words/phrases logged for that day, oldest first.
+    func extras(for date: Date) -> [WordEntry] {
+        entries.filter { $0.isExtra && cal.isDate($0.day, inSameDayAs: date) }.sorted { $0.createdAt < $1.createdAt }
+    }
+
+    /// Everything the day's reminders rotate through: word of the day first, then extras.
+    func rotation(for date: Date) -> [WordEntry] {
+        [entry(for: date)].compactMap { $0 } + extras(for: date)
     }
 
     func entry(id: UUID) -> WordEntry? { entries.first { $0.id == id } }
@@ -129,7 +142,7 @@ final class WordStore: ObservableObject {
         let meaning = meaning.trimmingCharacters(in: .whitespacesAndNewlines)
         let example = example.trimmingCharacters(in: .whitespacesAndNewlines)
         let result: WordEntry
-        if let i = entries.firstIndex(where: { !$0.isSuggested && cal.isDate($0.day, inSameDayAs: d) }) {
+        if let i = entries.firstIndex(where: { $0.isMain && cal.isDate($0.day, inSameDayAs: d) }) {
             entries[i].text = text
             entries[i].meaning = meaning
             entries[i].example = example
@@ -151,6 +164,25 @@ final class WordStore: ObservableObject {
         entries[i].example = example.trimmed
         entries[i].kind = kind
         persist()
+    }
+
+    func addExtra(text: String, meaning: String, example: String, kind: EntryKind, day: Date = Date()) {
+        let t = text.trimmed
+        guard !t.isEmpty, !rotation(for: day).contains(where: { $0.text.lowercased() == t.lowercased() }) else { return }
+        entries.append(WordEntry(text: t, meaning: meaning.trimmed, example: example.trimmed, kind: kind,
+                                 day: cal.startOfDay(for: day), source: .extra))
+        entries.sort { $0.day > $1.day }
+        persist()
+    }
+
+    /// Quick add from a text field or notification: becomes the word of the day if there isn't one yet.
+    func quickAdd(_ text: String) {
+        let t = text.trimmed
+        guard !t.isEmpty else { return }
+        let meaning = DictionaryLookup.define(t) ?? ""
+        let kind: EntryKind = t.contains(" ") ? .phrase : .word
+        if today == nil { upsert(day: Date(), text: t, meaning: meaning, example: "", kind: kind) }
+        else { addExtra(text: t, meaning: meaning, example: "", kind: kind) }
     }
 
     func saveSuggestion(_ s: Suggestion) {

@@ -3,7 +3,8 @@
 A native macOS (SwiftUI) word-of-the-day journal that lives in your menu bar.
 
 - **Log one word or phrase a day.** The meaning is filled in from the built-in macOS Dictionary, and you can add an example sentence.
-- **Reminders every 30 minutes** of today's word, inside your active hours (default 08:00–22:00).
+- **Extra words:** add as many more words or phrases each day as you like. Type them on the Today screen, in the menu bar, or straight into any reminder notification.
+- **Reminders every 30 minutes,** rotating through today's word and your extras, inside your active hours (default 08:00–22:00).
 - **Resurfacing:** 4 past words a day appear at random times, spread across the day.
 - **8 PM nudge** if you haven't logged a word yet. Type your word into the notification to save it.
 - **Archive by month,** with a calendar where you can fill in missed days, plus search across all words.

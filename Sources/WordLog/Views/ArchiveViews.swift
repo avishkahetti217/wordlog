@@ -78,7 +78,7 @@ struct MonthCalendar: View {
                     Text(s).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 }
                 ForEach(Array(cells.enumerated()), id: \.offset) { _, day in
-                    if let day { DayCell(day: day, entry: store.entry(for: day), onSelect: onSelect) }
+                    if let day { DayCell(day: day, entry: store.entry(for: day), extras: store.extras(for: day).count, onSelect: onSelect) }
                     else { Color.clear.frame(height: 44) }
                 }
             }
@@ -91,6 +91,7 @@ struct MonthCalendar: View {
 private struct DayCell: View {
     let day: Date
     let entry: WordEntry?
+    var extras = 0
     var onSelect: (Date) -> Void
     @State private var hovering = false
 
@@ -124,6 +125,16 @@ private struct DayCell: View {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .strokeBorder(isToday ? Color.wlPink : .clear, lineWidth: 2)
             )
+            .overlay(alignment: .topTrailing) {
+                if extras > 0 {
+                    Text("+\(extras)")
+                        .font(.system(size: 9, weight: .bold, design: .rounded))
+                        .padding(.horizontal, 4).padding(.vertical, 1)
+                        .background(Capsule().fill(Color.teal))
+                        .foregroundStyle(.white)
+                        .offset(x: 3, y: -4)
+                }
+            }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

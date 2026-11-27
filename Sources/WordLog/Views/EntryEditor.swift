@@ -7,6 +7,8 @@ struct EntryEditor: View {
     let existing: WordEntry?
     var prominent = true
     var showsCancel = false
+    /// .extra = adding an additional word for the day rather than the word of the day.
+    var source: EntrySource = .mine
     var onDone: () -> Void
 
     @State private var text = ""
@@ -23,11 +25,13 @@ struct EntryEditor: View {
 
     private var title: String {
         if existing != nil { return "Edit \(kind.label.lowercased())" }
+        if source == .extra { return "Add another \(kind.label.lowercased())" }
         return isToday ? "What's today's \(kind.label.lowercased())?" : "Add a \(kind.label.lowercased())"
     }
 
     private var subtitle: String {
-        isToday ? "Capture something new — you'll be reminded of it through the day."
+        if source == .extra && existing == nil && isToday { return "It joins today's reminders alongside your word of the day." }
+        return isToday ? "Capture something new — you'll be reminded of it through the day."
                 : day.formatted(.dateTime.weekday(.wide).month(.wide).day().year())
     }
 
@@ -156,6 +160,8 @@ struct EntryEditor: View {
         if meaning.trimmed.isEmpty { lookup(force: false) }
         if let existing {
             store.update(id: existing.id, text: text, meaning: meaning, example: example, kind: kind)
+        } else if source == .extra {
+            store.addExtra(text: text, meaning: meaning, example: example, kind: kind, day: day)
         } else {
             store.upsert(day: day, text: text, meaning: meaning, example: example, kind: kind)
         }
@@ -167,7 +173,8 @@ struct EntryEditor: View {
 struct SheetTarget: Identifiable {
     let day: Date
     var entryID: UUID? = nil
-    var id: String { entryID?.uuidString ?? "\(day.timeIntervalSince1970)" }
+    var newExtra = false
+    var id: String { entryID?.uuidString ?? "\(day.timeIntervalSince1970)-\(newExtra)" }
 }
 
 struct EntrySheet: View {
@@ -177,9 +184,11 @@ struct EntrySheet: View {
     @State private var confirmDelete = false
 
     var body: some View {
-        let existing = target.entryID.flatMap { store.entry(id: $0) } ?? store.entry(for: target.day)
+        let existing = target.newExtra ? nil
+            : target.entryID.flatMap { store.entry(id: $0) } ?? store.entry(for: target.day)
         VStack(spacing: 0) {
-            EntryEditor(day: target.day, existing: existing, prominent: false, showsCancel: true) { dismiss() }
+            EntryEditor(day: target.day, existing: existing, prominent: false, showsCancel: true,
+                        source: target.newExtra ? .extra : .mine) { dismiss() }
                 .padding(4)
             if let existing {
                 HStack {

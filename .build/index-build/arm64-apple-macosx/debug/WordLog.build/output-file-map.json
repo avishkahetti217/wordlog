@@ -58,6 +58,13 @@
     "swift-dependencies": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/index-build/arm64-apple-macosx/debug/WordLog.build/EntryEditor.swiftdeps",
     "diagnostics": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/index-build/arm64-apple-macosx/debug/WordLog.build/EntryEditor.dia"
   },
+  "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Views/ExtrasSection.swift": {
+    "dependencies": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/index-build/arm64-apple-macosx/debug/WordLog.build/ExtrasSection.d",
+    "object": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/index-build/arm64-apple-macosx/debug/WordLog.build/ExtrasSection.swift.o",
+    "swiftmodule": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/index-build/arm64-apple-macosx/debug/WordLog.build/ExtrasSection~partial.swiftmodule",
+    "swift-dependencies": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/index-build/arm64-apple-macosx/debug/WordLog.build/ExtrasSection.swiftdeps",
+    "diagnostics": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/index-build/arm64-apple-macosx/debug/WordLog.build/ExtrasSection.dia"
+  },
   "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Views/MainView.swift": {
     "dependencies": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/index-build/arm64-apple-macosx/debug/WordLog.build/MainView.d",
     "object": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/index-build/arm64-apple-macosx/debug/WordLog.build/MainView.swift.o",

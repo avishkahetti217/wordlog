@@ -30,6 +30,7 @@ final class NotificationScheduler: NSObject, ObservableObject, UNUserNotificatio
         static let pauseToday = "PAUSE_TODAY"
         static let addWordInput = "ADD_WORD_INPUT"
         static let open = "OPEN"
+        static let addExtraInput = "ADD_EXTRA_INPUT"
     }
 
     func setup() {
@@ -40,7 +41,11 @@ final class NotificationScheduler: NSObject, ObservableObject, UNUserNotificatio
             textInputButtonTitle: "Save", textInputPlaceholder: "Today's word or phrase")
         let open = UNNotificationAction(identifier: Action.open, title: "Open WordLog", options: [.foreground])
         center.setNotificationCategories([
-            UNNotificationCategory(identifier: Category.daily, actions: [pause], intentIdentifiers: []),
+            UNNotificationCategory(identifier: Category.daily, actions: [
+                UNTextInputNotificationAction(identifier: Action.addExtraInput, title: "Add a word", options: [],
+                                              textInputButtonTitle: "Add", textInputPlaceholder: "Another word or phrase"),
+                pause,
+            ], intentIdentifiers: []),
             UNNotificationCategory(identifier: Category.recall, actions: [open], intentIdentifiers: []),
             UNNotificationCategory(identifier: Category.addWord, actions: [input, open], intentIdentifiers: []),
             UNNotificationCategory(identifier: Category.suggestion, actions: [
@@ -126,16 +131,18 @@ final class NotificationScheduler: NSObject, ObservableObject, UNUserNotificatio
             func at(_ minutes: Int) -> Date { cal.date(byAdding: .minute, value: minutes, to: day)! }
             let entry = store.entry(for: day)
 
-            // 1. Today's word, every `interval` minutes.
-            if let entry, !(offset == 0 && Prefs.isPausedToday) {
+            // 1. Today's words, every `interval` minutes — rotating through the word of the day and any extras.
+            let rotation = store.rotation(for: day)
+            if !rotation.isEmpty, !(offset == 0 && Prefs.isPausedToday) {
                 var m = startM
                 var index = 0
                 let total = (endM - startM) / interval + 1
                 while m <= endM {
                     let t = at(m)
+                    let item = rotation[index % rotation.count]
                     index += 1
                     if t > now {
-                        plan.append(Planned(date: t, request: dailyRequest(entry, at: t, index: index, total: total)))
+                        plan.append(Planned(date: t, request: dailyRequest(item, at: t, index: index, total: total)))
                     }
                     m += interval
                 }
@@ -186,7 +193,8 @@ final class NotificationScheduler: NSObject, ObservableObject, UNUserNotificatio
     private func dailyRequest(_ e: WordEntry, at date: Date, index: Int, total: Int) -> UNNotificationRequest {
         let c = UNMutableNotificationContent()
         c.title = e.text
-        c.subtitle = "\(e.kind.label) of the day · \(index) of \(total)"
+        c.subtitle = e.isExtra ? "Also learning today · \(index) of \(total)"
+                               : "\(e.kind.label) of the day · \(index) of \(total)"
         c.body = !e.meaning.isEmpty ? e.meaning
             : !e.example.isEmpty ? "“\(e.example)”"
             : "Say it out loud. Use it once today."
@@ -272,13 +280,8 @@ final class NotificationScheduler: NSObject, ObservableObject, UNUserNotificatio
                     if WordStore.shared.today == nil { WordStore.shared.useSuggestionAsToday(s) }
                     else { WordStore.shared.saveSuggestion(s) }
                 }
-            case Action.addWordInput:
-                if let text = typed?.trimmed, !text.isEmpty {
-                    let kind: EntryKind = text.contains(" ") ? .phrase : .word
-                    WordStore.shared.upsert(day: Date(), text: text,
-                                            meaning: DictionaryLookup.define(text) ?? "",
-                                            example: "", kind: kind)
-                }
+            case Action.addWordInput, Action.addExtraInput:
+                if let text = typed { WordStore.shared.quickAdd(text) }
             case Action.pauseToday:
                 Prefs.pauseToday()
                 self.reschedule()

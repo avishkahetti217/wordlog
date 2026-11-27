@@ -168,6 +168,8 @@ struct EntryCard: View {
                 Spacer()
                 if entry.isSuggested {
                     Pill(text: "✦ SUGGESTED", tint: .orange)
+                } else if entry.isExtra {
+                    Pill(text: "+ EXTRA", tint: .teal)
                 } else {
                     Pill(text: entry.kind.label.uppercased(), tint: entry.kind == .word ? .wlIndigo : .wlPink)
                 }

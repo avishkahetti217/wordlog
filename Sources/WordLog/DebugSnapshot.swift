@@ -27,6 +27,11 @@ enum DebugSnapshot {
                 store.upsert(day: day, text: s.0, meaning: s.1, example: s.2, kind: s.0.contains(" ") ? .phrase : .word)
             }
         }
+        if store.extras(for: Date()).isEmpty {
+            store.addExtra(text: "Candid", meaning: "(adjective) truthful and straightforward; frank", example: "", kind: .word)
+            store.addExtra(text: "touch base", meaning: "to briefly make contact or check in", example: "Let's touch base on Friday.", kind: .phrase)
+            store.addExtra(text: "Quixotic", meaning: "", example: "", kind: .word)
+        }
         let routes: [(String, Route)] = [
             ("today", .today), ("collection", .collection),
             ("month", .month(cal.dateInterval(of: .month, for: Date())!.start)), ("settings", .settings),

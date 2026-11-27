@@ -40,6 +40,8 @@ struct TodayView: View {
                     }
                 }
 
+                ExtrasSection()
+
                 if suggestionsOn { SuggestionCard() }
 
                 stats
