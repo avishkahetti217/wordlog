@@ -3,8 +3,34 @@ import SwiftUI
 
 enum EntryKind: String, Codable, CaseIterable, Identifiable {
     case word, phrase
+    case proverb, idiom          // Library: Proverbs & Idioms
+    case workPhrase, starter     // Library: Workplace
     var id: String { rawValue }
-    var label: String { self == .word ? "Word" : "Phrase" }
+
+    var label: String {
+        switch self {
+        case .word: "Word"
+        case .phrase: "Phrase"
+        case .proverb: "Proverb"
+        case .idiom: "Idiom"
+        case .workPhrase: "Phrase"
+        case .starter: "Conversation starter"
+        }
+    }
+    /// Short label for segmented pickers.
+    var shortLabel: String { self == .starter ? "Starter" : label }
+
+    /// Kinds available for daily words.
+    static let daily: [EntryKind] = [.word, .phrase]
+
+    /// Which library shelf this kind lives on (nil = daily words).
+    var shelf: Shelf? {
+        switch self {
+        case .word, .phrase: nil
+        case .proverb, .idiom: .sayings
+        case .workPhrase, .starter: .workplace
+        }
+    }
 }
 
 struct WordEntry: Codable, Identifiable, Hashable {
@@ -22,11 +48,14 @@ struct WordEntry: Codable, Identifiable, Hashable {
     var isSuggested: Bool { source == .suggested }
     var isExtra: Bool { source == .extra }
     /// The day's main word of the day.
-    var isMain: Bool { source == nil || source == .mine }
+    var isMain: Bool { (source == nil || source == .mine) && isDaily }
+    /// Daily words (word of the day, extras, saved suggestions) as opposed to library items.
+    var isDaily: Bool { kind.shelf == nil }
+    var shelf: Shelf? { kind.shelf }
 }
 
 enum EntrySource: String, Codable {
-    case mine, suggested, extra
+    case mine, suggested, extra, library
 }
 
 struct MonthGroup: Identifiable, Hashable {
@@ -95,13 +124,16 @@ final class WordStore: ObservableObject {
         return Suggestions.pick(for: day, offset: offset, known: knownTexts(before: day))
     }
 
+    /// Daily words only (excludes the Library shelves).
+    var daily: [WordEntry] { entries.filter(\.isDaily) }
+
     func entries(inMonth month: Date) -> [WordEntry] {
-        entries.filter { cal.isDate($0.day, equalTo: month, toGranularity: .month) }
+        daily.filter { cal.isDate($0.day, equalTo: month, toGranularity: .month) }
     }
 
     /// Months that have entries, plus the current month (so it can always be browsed / back-filled).
     var months: [MonthGroup] {
-        var dict = Dictionary(grouping: entries) { cal.dateInterval(of: .month, for: $0.day)!.start }
+        var dict = Dictionary(grouping: daily) { cal.dateInterval(of: .month, for: $0.day)!.start }
         let thisMonth = cal.dateInterval(of: .month, for: Date())!.start
         if dict[thisMonth] == nil { dict[thisMonth] = [] }
         return dict
@@ -125,7 +157,7 @@ final class WordStore: ObservableObject {
 
     func past(before day: Date) -> [WordEntry] {
         let start = cal.startOfDay(for: day)
-        return entries.filter { $0.day < start }
+        return daily.filter { $0.day < start }
     }
 
     func randomPast(excluding: WordEntry? = nil) -> WordEntry? {
@@ -197,6 +229,12 @@ final class WordStore: ObservableObject {
         upsert(day: Date(), text: s.text, meaning: s.meaning, example: s.example, kind: s.kind)
     }
 
+    func insert(_ entry: WordEntry) {
+        entries.append(entry)
+        entries.sort { $0.day > $1.day }
+        persist()
+    }
+
     func delete(_ entry: WordEntry) {
         entries.removeAll { $0.id == entry.id }
         persist()
@@ -240,6 +278,8 @@ enum Prefs {
     static let suggestionNotify = "suggestionNotify"
     static let suggestionOffset = "suggestionOffset"
     static let suggestionOffsetDay = "suggestionOffsetDay"
+    static let sayingsPerDay = "sayingsPerDay"
+    static let workplacePerDay = "workplacePerDay"
 
     static let defaults: [String: Any] = [
         startMinutes: 8 * 60,
@@ -254,7 +294,13 @@ enum Prefs {
         suggestionNotify: true,
         suggestionOffset: 0,
         suggestionOffsetDay: "",
+        sayingsPerDay: 3,
+        workplacePerDay: 3,
     ]
+
+    static func perDay(_ shelf: Shelf) -> Int {
+        d.integer(forKey: shelf == .sayings ? sayingsPerDay : workplacePerDay)
+    }
 
     static var suggestions: Bool { d.bool(forKey: suggestionsEnabled) }
     static var suggestionNotification: Bool { suggestions && d.bool(forKey: suggestionNotify) }
@@ -293,7 +339,7 @@ enum Prefs {
 // MARK: - Navigation
 
 enum Route: Hashable {
-    case today, collection, month(Date), settings
+    case today, collection, month(Date), library(Shelf), settings
 }
 
 @MainActor

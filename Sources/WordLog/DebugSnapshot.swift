@@ -9,6 +9,9 @@ enum DebugSnapshot {
     static func runIfRequested() {
         guard let out = ProcessInfo.processInfo.environment["WORDLOG_SNAPSHOT"],
               ProcessInfo.processInfo.environment["WORDLOG_DATA_DIR"] != nil else { return }
+        // Offscreen-only process: keep App Nap from throttling the render loop.
+        let activity = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .latencyCritical], reason: "Snapshot")
+        defer { ProcessInfo.processInfo.endActivity(activity) }
         let store = WordStore.shared
         let cal = Calendar.current
         let samples: [(String, String, String)] = [
@@ -32,7 +35,13 @@ enum DebugSnapshot {
             store.addExtra(text: "touch base", meaning: "to briefly make contact or check in", example: "Let's touch base on Friday.", kind: .phrase)
             store.addExtra(text: "Quixotic", meaning: "", example: "", kind: .word)
         }
+        if store.items(in: .sayings).isEmpty {
+            for idea in LibraryIdeas.sayings.prefix(3) { store.addToLibrary(text: idea.text, meaning: idea.meaning, example: idea.example, kind: Shelf.sayings.kind(ofIdea: idea)) }
+            store.addToLibrary(text: "spill the beans", meaning: "to reveal a secret", example: "", kind: .idiom)
+            for idea in LibraryIdeas.workplace.prefix(2) + LibraryIdeas.workplace.suffix(2) { store.addToLibrary(text: idea.text, meaning: idea.meaning, example: idea.example, kind: Shelf.workplace.kind(ofIdea: idea)) }
+        }
         let routes: [(String, Route)] = [
+            ("sayings", .library(.sayings)), ("workplace", .library(.workplace)),
             ("today", .today), ("collection", .collection),
             ("month", .month(cal.dateInterval(of: .month, for: Date())!.start)), ("settings", .settings),
         ]

@@ -75,7 +75,7 @@ struct TodayView: View {
             StatTile(icon: "flame.fill", value: "\(store.streak)",
                      label: store.streak == 1 ? "day streak" : "day streak", tint: .orange)
             StatTile(icon: "calendar", value: "\(store.thisMonthCount)", label: "this month", tint: .wlIndigo)
-            StatTile(icon: "books.vertical.fill", value: "\(store.entries.count)", label: "in your collection", tint: .wlViolet)
+            StatTile(icon: "books.vertical.fill", value: "\(store.entries.count)", label: "words, sayings & phrases", tint: .wlViolet)
             StatTile(icon: "bell.badge.fill",
                      value: scheduler.nextReminder.map { $0.formatted(date: .omitted, time: .shortened) } ?? "—",
                      label: "next reminder", tint: .wlPink)

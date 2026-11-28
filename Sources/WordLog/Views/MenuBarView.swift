@@ -4,6 +4,7 @@ struct MenuBarView: View {
     @EnvironmentObject private var store: WordStore
     @EnvironmentObject private var scheduler: NotificationScheduler
     @State private var quick = ""
+    @State private var target: Shelf? = nil   // nil = today's words
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -49,16 +50,11 @@ struct MenuBarView: View {
                     Text("Also today: " + extras.map(\.text).joined(separator: " · "))
                         .font(.caption).foregroundStyle(.secondary).lineLimit(2)
                 }
-                TextField("Add another word or phrase…", text: $quick)
-                    .textFieldStyle(.roundedBorder)
-                    .onSubmit(saveQuick)
+                captureField(placeholder: "Add another word or phrase…")
             } else {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("What's today's word?").font(.headline)
-                    TextField("Type it and press Return", text: $quick)
-                        .textFieldStyle(.roundedBorder)
-                        .controlSize(.large)
-                        .onSubmit(saveQuick)
+                    captureField(placeholder: "Type it and press Return")
                     Text("The meaning is filled in from the Dictionary — refine it anytime.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
@@ -107,10 +103,31 @@ struct MenuBarView: View {
         .frame(width: 310)
     }
 
+    /// Quick capture with a destination: today's words, Proverbs & Idioms, or Workplace.
+    private func captureField(placeholder: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Picker("Add to", selection: $target) {
+                Text("Words").tag(Shelf?.none)
+                Text("Sayings").tag(Shelf?.some(.sayings))
+                Text("Workplace").tag(Shelf?.some(.workplace))
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            TextField(target == .sayings ? "A proverb or idiom…"
+                      : target == .workplace ? "A workplace phrase or starter…" : placeholder,
+                      text: $quick)
+                .textFieldStyle(.roundedBorder)
+                .controlSize(.large)
+                .onSubmit(saveQuick)
+        }
+    }
+
     private func saveQuick() {
         let t = quick.trimmed
         guard !t.isEmpty else { return }
-        withAnimation(.snappy) { store.quickAdd(t) }
+        withAnimation(.snappy) {
+            if let target { store.quickAddToLibrary(t, shelf: target) } else { store.quickAdd(t) }
+        }
         quick = ""
     }
 }

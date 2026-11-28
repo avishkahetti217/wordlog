@@ -10,6 +10,12 @@
     "swift-dependencies": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/DebugSnapshot.swiftdeps",
     "diagnostics": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/DebugSnapshot.dia"
   },
+  "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Library.swift": {
+    "object": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/Library.swift.o",
+    "swiftmodule": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/Library~partial.swiftmodule",
+    "swift-dependencies": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/Library.swiftdeps",
+    "diagnostics": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/Library.dia"
+  },
   "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Models.swift": {
     "object": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/Models.swift.o",
     "swiftmodule": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/Models~partial.swiftmodule",
@@ -57,6 +63,12 @@
     "swiftmodule": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/ExtrasSection~partial.swiftmodule",
     "swift-dependencies": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/ExtrasSection.swiftdeps",
     "diagnostics": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/ExtrasSection.dia"
+  },
+  "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Views/LibraryView.swift": {
+    "object": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/LibraryView.swift.o",
+    "swiftmodule": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/LibraryView~partial.swiftmodule",
+    "swift-dependencies": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/LibraryView.swiftdeps",
+    "diagnostics": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/LibraryView.dia"
   },
   "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Views/MainView.swift": {
     "object": "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/release/WordLog.build/MainView.swift.o",

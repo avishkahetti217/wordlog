@@ -20,6 +20,7 @@ struct MainView: View {
         case .today: TodayView()
         case .collection: CollectionView()
         case .month(let m): MonthView(month: m).id(m)
+        case .library(let shelf): LibraryView(shelf: shelf).id(shelf)
         case .settings: SettingsView()
         }
     }
@@ -45,7 +46,20 @@ struct Sidebar: View {
             SidebarRow(route: .today, title: "Today", icon: "sun.max.fill",
                        badge: store.today == nil ? "•" : nil)
             SidebarRow(route: .collection, title: "All words", icon: "square.grid.2x2.fill",
-                       badge: store.entries.isEmpty ? nil : "\(store.entries.count)")
+                       badge: store.daily.isEmpty ? nil : "\(store.daily.count)")
+
+            Text("LIBRARY")
+                .font(.system(size: 10.5, weight: .semibold))
+                .tracking(0.6)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 10)
+                .padding(.top, 20)
+                .padding(.bottom, 4)
+            ForEach(Shelf.allCases) { shelf in
+                let n = store.items(in: shelf).count
+                SidebarRow(route: .library(shelf), title: shelf.title, icon: shelf.icon,
+                           badge: n == 0 ? nil : "\(n)")
+            }
 
             Text("BY MONTH")
                 .font(.system(size: 10.5, weight: .semibold))

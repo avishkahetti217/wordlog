@@ -151,7 +151,7 @@ struct CollectionView: View {
     @State private var sheet: SheetTarget?
 
     private var filtered: [WordEntry] {
-        store.entries.filter { e in
+        store.daily.filter { e in
             (filter == nil || e.kind == filter) &&
             (query.trimmed.isEmpty
              || e.text.localizedCaseInsensitiveContains(query)
@@ -172,7 +172,7 @@ struct CollectionView: View {
                 HStack(alignment: .lastTextBaseline) {
                     Text("All words").font(.system(size: 40, weight: .bold, design: .serif))
                     Spacer()
-                    Text("\(store.entries.count) total").foregroundStyle(.secondary)
+                    Text("\(store.daily.count) total").foregroundStyle(.secondary)
                 }
 
                 HStack(spacing: 12) {
@@ -201,9 +201,9 @@ struct CollectionView: View {
 
                 if filtered.isEmpty {
                     ContentUnavailableView(
-                        store.entries.isEmpty ? "Your collection is empty" : "No matches",
-                        systemImage: store.entries.isEmpty ? "books.vertical" : "magnifyingglass",
-                        description: Text(store.entries.isEmpty ? "Add today's word to get started." : "Try a different search."))
+                        store.daily.isEmpty ? "Your collection is empty" : "No matches",
+                        systemImage: store.daily.isEmpty ? "books.vertical" : "magnifyingglass",
+                        description: Text(store.daily.isEmpty ? "Add today's word to get started." : "Try a different search."))
                         .padding(.top, 40)
                 } else {
                     ForEach(grouped, id: \.0) { month, items in

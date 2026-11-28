@@ -28,6 +28,10 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Library.swift"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Models.swift"
         },
         {
@@ -57,6 +61,10 @@
         {
           "kind" : "file",
           "name" : "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Views/ExtrasSection.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Views/LibraryView.swift"
         },
         {
           "kind" : "file",
@@ -96,6 +104,7 @@
       "moduleOutputPath" : "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/Modules/WordLog.swiftmodule",
       "objects" : [
         "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/WordLog.build/DebugSnapshot.swift.o",
+        "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/WordLog.build/Library.swift.o",
         "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/WordLog.build/Models.swift.o",
         "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/WordLog.build/NotificationScheduler.swift.o",
         "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/WordLog.build/Services.swift.o",
@@ -104,6 +113,7 @@
         "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/WordLog.build/Components.swift.o",
         "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/WordLog.build/EntryEditor.swift.o",
         "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/WordLog.build/ExtrasSection.swift.o",
+        "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/WordLog.build/LibraryView.swift.o",
         "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/WordLog.build/MainView.swift.o",
         "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/WordLog.build/MenuBarView.swift.o",
         "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/WordLog.build/SettingsView.swift.o",
@@ -162,6 +172,10 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/WordLog.build/Library.swift.o"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/WordLog.build/Models.swift.o"
         },
         {
@@ -191,6 +205,10 @@
         {
           "kind" : "file",
           "name" : "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/WordLog.build/ExtrasSection.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/WordLog.build/LibraryView.swift.o"
         },
         {
           "kind" : "file",
@@ -224,6 +242,7 @@
       "prepareForIndexing" : false,
       "sources" : [
         "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/DebugSnapshot.swift",
+        "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Library.swift",
         "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Models.swift",
         "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/NotificationScheduler.swift",
         "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Services.swift",
@@ -232,6 +251,7 @@
         "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Views/Components.swift",
         "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Views/EntryEditor.swift",
         "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Views/ExtrasSection.swift",
+        "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Views/LibraryView.swift",
         "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Views/MainView.swift",
         "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Views/MenuBarView.swift",
         "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Views/SettingsView.swift",
@@ -255,6 +275,7 @@
       "wordlog",
       "-c",
       "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/DebugSnapshot.swift",
+      "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Library.swift",
       "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Models.swift",
       "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/NotificationScheduler.swift",
       "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Services.swift",
@@ -263,6 +284,7 @@
       "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Views/Components.swift",
       "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Views/EntryEditor.swift",
       "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Views/ExtrasSection.swift",
+      "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Views/LibraryView.swift",
       "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Views/MainView.swift",
       "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Views/MenuBarView.swift",
       "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Views/SettingsView.swift",
@@ -360,6 +382,10 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Library.swift"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Models.swift"
         },
         {
@@ -389,6 +415,10 @@
         {
           "kind" : "file",
           "name" : "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Views/ExtrasSection.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/avishkahettiarachchi/Documents/pojects/wordlog/Sources/WordLog/Views/LibraryView.swift"
         },
         {
           "kind" : "file",
@@ -443,6 +473,14 @@
         {
           "kind" : "file",
           "name" : "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/WordLog.build/ExtrasSection.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/WordLog.build/Library.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/avishkahettiarachchi/Documents/pojects/wordlog/.build/arm64-apple-macosx/debug/WordLog.build/LibraryView.swift.o"
         },
         {
           "kind" : "file",

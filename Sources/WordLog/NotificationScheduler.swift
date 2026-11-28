@@ -23,6 +23,7 @@ final class NotificationScheduler: NSObject, ObservableObject, UNUserNotificatio
         static let recall = "RECALL"
         static let addWord = "ADD_WORD"
         static let suggestion = "SUGGESTION"
+        static let library = "LIBRARY"
     }
     enum Action {
         static let saveSuggestion = "SAVE_SUGGESTION"
@@ -47,6 +48,7 @@ final class NotificationScheduler: NSObject, ObservableObject, UNUserNotificatio
                 pause,
             ], intentIdentifiers: []),
             UNNotificationCategory(identifier: Category.recall, actions: [open], intentIdentifiers: []),
+            UNNotificationCategory(identifier: Category.library, actions: [open], intentIdentifiers: []),
             UNNotificationCategory(identifier: Category.addWord, actions: [input, open], intentIdentifiers: []),
             UNNotificationCategory(identifier: Category.suggestion, actions: [
                 UNNotificationAction(identifier: Action.saveSuggestion, title: "Save to collection", options: []),
@@ -175,7 +177,24 @@ final class NotificationScheduler: NSObject, ObservableObject, UNUserNotificatio
                 }
             }
 
-            // 4. Evening nudge if nothing logged.
+            // 4. Library shelves: a few proverbs/idioms and workplace phrases spread through the day.
+            for shelf in Shelf.allCases {
+                let picks = store.reminderPicks(shelf, on: day, count: Prefs.perDay(shelf))
+                guard !picks.isEmpty else { continue }
+                var srng = SeededRNG(seed: UInt64(abs((Prefs.dayKey(day) + shelf.rawValue).hashValueStable)))
+                let window = max(endM - startM, 60)
+                let slot = window / picks.count
+                for (i, item) in picks.enumerated() {
+                    var m = startM + slot * i + Int.random(in: 0..<max(slot, 1), using: &srng)
+                    let rel = (m - startM) % interval
+                    if rel < 6 || rel > interval - 6 { m += interval / 2 }
+                    m = min(m, 24 * 60 - 1)
+                    let t = at(m)
+                    if t > now { plan.append(Planned(date: t, request: libraryRequest(item, shelf: shelf, at: t))) }
+                }
+            }
+
+            // 5. Evening nudge if nothing logged.
             if entry == nil {
                 let t = at(Prefs.evening)
                 if t > now { plan.append(Planned(date: t, request: eveningRequest(at: t))) }
@@ -215,6 +234,22 @@ final class NotificationScheduler: NSObject, ObservableObject, UNUserNotificatio
         c.userInfo = ["entryID": e.id.uuidString]
         if Prefs.sound { c.sound = .default }
         return UNNotificationRequest(identifier: "recall-\(Int(date.timeIntervalSince1970))", content: c, trigger: trigger(date))
+    }
+
+    private func libraryRequest(_ e: WordEntry, shelf: Shelf, at date: Date) -> UNNotificationRequest {
+        let c = UNMutableNotificationContent()
+        c.title = e.kind == .proverb ? "“\(e.text)”" : e.text
+        c.subtitle = shelf == .sayings ? "\(e.kind.label) · Proverbs & Idioms" : "Workplace · \(e.kind.label)"
+        let detail = [e.meaning, e.example.isEmpty ? "" : "“\(e.example)”"].filter { !$0.isEmpty }
+        c.body = detail.isEmpty
+            ? (shelf == .sayings ? "Try to use it in a conversation today." : "Find a moment to use it at work today.")
+            : detail.joined(separator: "\n")
+        c.categoryIdentifier = Category.library
+        c.threadIdentifier = "library-\(shelf.rawValue)"
+        c.userInfo = ["entryID": e.id.uuidString, "shelf": shelf.rawValue]
+        if Prefs.sound { c.sound = .default }
+        return UNNotificationRequest(identifier: "library-\(shelf.rawValue)-\(Int(date.timeIntervalSince1970))",
+                                     content: c, trigger: trigger(date))
     }
 
     private func suggestionRequest(_ s: Suggestion, at date: Date) -> UNNotificationRequest {
@@ -271,6 +306,7 @@ final class NotificationScheduler: NSObject, ObservableObject, UNUserNotificatio
         let action = response.actionIdentifier
         let typed = (response as? UNTextInputNotificationResponse)?.userText
         let suggestionText = response.notification.request.content.userInfo["suggestion"] as? String
+        let shelfRaw = response.notification.request.content.userInfo["shelf"] as? String
         Task { @MainActor in
             switch action {
             case Action.saveSuggestion:
@@ -288,7 +324,7 @@ final class NotificationScheduler: NSObject, ObservableObject, UNUserNotificatio
             case UNNotificationDismissActionIdentifier:
                 break
             default:
-                Router.shared.route = .today
+                Router.shared.route = shelfRaw.flatMap(Shelf.init(rawValue:)).map { .library($0) } ?? .today
                 AppDelegate.shared?.showMainWindow()
             }
             completionHandler()

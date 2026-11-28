@@ -14,6 +14,8 @@ struct SettingsView: View {
     @AppStorage(Prefs.pausedDay) private var pausedDay = ""
     @AppStorage(Prefs.suggestionsEnabled) private var suggestionsOn = true
     @AppStorage(Prefs.suggestionNotify) private var suggestionNotify = true
+    @AppStorage(Prefs.sayingsPerDay) private var sayingsPerDay = 3
+    @AppStorage(Prefs.workplacePerDay) private var workplacePerDay = 3
 
     @State private var launchAtLogin = LoginItem.isEnabled
     @State private var loginError: String?
@@ -88,6 +90,27 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    Stepper(value: $sayingsPerDay, in: 0...8) {
+                        HStack {
+                            Label("Proverbs & idioms", systemImage: Shelf.sayings.icon)
+                            Spacer()
+                            Text(sayingsPerDay == 0 ? "Off" : "\(sayingsPerDay) a day").foregroundStyle(.secondary).monospacedDigit()
+                        }
+                    }
+                    Stepper(value: $workplacePerDay, in: 0...8) {
+                        HStack {
+                            Label("Workplace phrases", systemImage: Shelf.workplace.icon)
+                            Spacer()
+                            Text(workplacePerDay == 0 ? "Off" : "\(workplacePerDay) a day").foregroundStyle(.secondary).monospacedDigit()
+                        }
+                    }
+                } header: {
+                    Text("Library reminders")
+                } footer: {
+                    Text("Spread through your active hours. New items show up first for their first three days, then the reminders work through your whole shelf over time.")
+                }
+
+                Section {
                     DatePicker("Remind me at", selection: timeBinding($evening), displayedComponents: .hourAndMinute)
                 } header: {
                     Text("Evening nudge")
@@ -127,6 +150,8 @@ struct SettingsView: View {
         .onChange(of: sound) { scheduler.reschedule() }
         .onChange(of: suggestionsOn) { scheduler.reschedule() }
         .onChange(of: suggestionNotify) { scheduler.reschedule() }
+        .onChange(of: sayingsPerDay) { scheduler.reschedule() }
+        .onChange(of: workplacePerDay) { scheduler.reschedule() }
         .task { await scheduler.refreshAuthorization(); launchAtLogin = LoginItem.isEnabled }
     }
 
